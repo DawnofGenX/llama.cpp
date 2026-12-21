@@ -133,6 +133,30 @@ describe('expandTemplate', () => {
 		expect(result).toBe('http://example.com?q=search%20term&sort=descending');
 	});
 
+	it('keeps query parameter names aligned when an earlier variable is empty', () => {
+		expect(expandTemplate('http://example.com{?q,sort}', { sort: 'descending' })).toBe(
+			'http://example.com?sort=descending'
+		);
+		expect(
+			expandTemplate('http://example.com{?q,sort,page}', { page: '2', q: 'search term' })
+		).toBe('http://example.com?q=search%20term&page=2');
+	});
+
+	it('joins form continuation parameters with ampersands', () => {
+		expect(
+			expandTemplate('http://example.com/search?fixed=1{&q,sort}', {
+				q: 'search term',
+				sort: 'descending'
+			})
+		).toBe('http://example.com/search?fixed=1&q=search%20term&sort=descending');
+	});
+
+	it('keeps path parameter names aligned when an earlier variable is empty', () => {
+		expect(expandTemplate('http://example.com/resource{;id,lang}', { lang: 'en' })).toBe(
+			'http://example.com/resource;lang=en'
+		);
+	});
+
 	it('keeps static parts unchanged', () => {
 		const result = expandTemplate('http://example.com/static', {});
 
